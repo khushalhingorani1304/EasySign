@@ -1,15 +1,12 @@
+const { loadAccessibleFile } = require("../utils/access");
+
 // GET /api/v1/easysign/download/:fileId
 exports.downloadSignedPDF = async (req, res) => {
   try {
-    const { fileId } = req.params;
-
-    const file = await File.findById(fileId);
-    if (!file) {
-      return res.status(404).json({ success: false, message: "File not found" });
-    }
+    const { file, status, message } = await loadAccessibleFile(req.params.fileId, req.user);
+    if (!file) return res.status(status).json({ success: false, message });
 
     const downloadUrl = file.signedFileUrl || file.fileUrl;
-
     if (!downloadUrl) {
       return res.status(404).json({ success: false, message: "No document URL available for download" });
     }
@@ -21,49 +18,38 @@ exports.downloadSignedPDF = async (req, res) => {
   }
 };
 
-
-
-// GET /api/v1/easysign/template/:id
+// GET /api/v1/easysign/download-template/:fileId
 exports.downloadTemplate = async (req, res) => {
   try {
-    const { fileId } = req.params;
+    const { file, status, message } = await loadAccessibleFile(req.params.fileId, req.user);
+    if (!file) return res.status(status).json({ success: false, message });
 
-    const file = await File.findById(fileId);
-    if (!file) {
-      return res.status(404).json({ success: false, message: "File not found" });
-    }
-
-    if(!file.isTemplate){
-        return res.json({
-            success:false,
-            message:"Not a Template File!!"
-        })
+    if (!file.isTemplate) {
+      return res.status(400).json({ success: false, message: "Not a Template File!!" });
     }
 
     const downloadUrl = file.signedFileUrl || file.fileUrl;
-
     if (!downloadUrl) {
       return res.status(404).json({ success: false, message: "No document URL available for download" });
     }
 
-    return res.redirect(downloadUrl); // Let browser download from Cloudinary directly
+    return res.redirect(downloadUrl);
   } catch (err) {
     console.error("Download Error:", err);
     return res.status(500).json({ success: false, message: "Download failed" });
   }
 };
 
-
-// GET /api/v1/easysign/signature/:userId/:fileId
+// GET /api/v1/easysign/download-signature/:userId/:fileId
 exports.downloadSignature = async (req, res) => {
   try {
     const { userId, fileId } = req.params;
-    const file = await File.findById(fileId);
+    const { file, status, message } = await loadAccessibleFile(fileId, req.user);
+    if (!file) return res.status(status).json({ success: false, message });
 
     const entry = file.signingParties.find(
-      (p) => p.user.toString() === userId && p.signatureCanvas
+      (p) => p.user && p.user.toString() === userId && p.signatureCanvas
     );
-
     if (!entry) {
       return res.status(404).json({ success: false, message: "Signature not found" });
     }

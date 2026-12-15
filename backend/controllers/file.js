@@ -4,6 +4,7 @@ const fs = require("fs");
 const mongoose = require("mongoose")
 
 const User = require("../models/user")
+const { loadAccessibleFile } = require("../utils/access");
 const nodemailer = require("nodemailer");
 
 require("dotenv").config();
@@ -66,13 +67,6 @@ exports.fetchFile = async(req,res) => {
     // console.log("Fetched files:", files);
 
 
-    if (!files || files.length === 0) {
-      return res.status(404).json({
-        success: false,
-        message: "No documents found for this user",
-      });
-    }
-
     return res.status(200).json({
       success: true,
       message: "Documents fetched successfully",
@@ -110,10 +104,8 @@ exports.sendInvite = async (req, res) => {
       });
     }
 
-    const file = await File.findById(documentId);
-    if (!file) {
-      return res.status(404).json({ success: false, message: "Document not found" });
-    }
+    const { file, status, message } = await loadAccessibleFile(documentId, req.user, { ownerOnly: true });
+    if (!file) return res.status(status).json({ success: false, message });
 
     const recipient = await User.findOne({ email: recieverEmail });
 
@@ -134,7 +126,8 @@ exports.sendInvite = async (req, res) => {
       await file.save();
     }
 
-    const link = `http://localhost:5173/sign/${documentId}`;
+    const appUrl = process.env.APP_URL || "http://localhost:5173";
+    const link = `${appUrl}/sign/${documentId}`;
 
     const transporter = nodemailer.createTransport({
       host: process.env.MAIL_HOST,
@@ -172,10 +165,9 @@ exports.signDocument = async (req, res) => {
       return res.status(400).json({ success: false, message: "All fields are required" });
     }
 
-    const file = await File.findById(documentId);
-    if (!file) {
-      return res.status(404).json({ success: false, message: "Document not found" });
-    }
+    // Only the owner or someone who was invited can sign
+    const { file, status, message } = await loadAccessibleFile(documentId, req.user);
+    if (!file) return res.status(status).json({ success: false, message });
 
     const userId = req.user.id;
     const userEmail = req.user.email;
@@ -189,7 +181,7 @@ exports.signDocument = async (req, res) => {
       ) {
         updated = true;
         return {
-          ...entry,
+          ...entry.toObject(),
           user: userId,
           email: userEmail,
           signed: true,
@@ -243,9 +235,6 @@ exports.getSharedDocuments = async (req, res) => {
     const userId = req.user.id;
     const userEmail = req.user.email?.toLowerCase();
 
-    // console.log("🔍 userId:", userId);
-    // console.log("🔍 userEmail:", userEmail);
-
     const sharedFiles = await File.find({
       $or: [
         { "signingParties.user": userId },
@@ -255,11 +244,6 @@ exports.getSharedDocuments = async (req, res) => {
     })
       .populate("createdBy", "name email")
       .select("title status createdAt signingParties fileUrl createdBy");
-
-    // console.log("📦 Found shared files:", sharedFiles.length);
-    sharedFiles.forEach((file, i) => {
-      // console.log(`➡️  [${i}] Title: ${file.title}`);
-    });
 
     return res.status(200).json({
       success: true,
@@ -281,13 +265,14 @@ exports.getSharedDocuments = async (req, res) => {
 //Get file by ID
 exports.getFileById = async (req, res) => {
   try {
+    const access = await loadAccessibleFile(req.params.id, req.user);
+    if (!access.file) {
+      return res.status(access.status).json({ success: false, message: access.message });
+    }
+
     const file = await File.findById(req.params.id)
       .populate("createdBy", "name email")
       .lean();
-
-    if (!file) {
-      return res.status(404).json({ success: false, message: "File not found" });
-    }
 
     // ✅ Add signedFileUrl here
     const response = {

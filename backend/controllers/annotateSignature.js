@@ -16,7 +16,7 @@
 
 const { PDFDocument } = require('pdf-lib');
 const axios = require("axios");
-const File = require("../models/file");
+const { loadAccessibleFile } = require("../utils/access");
 const cloudinary = require("cloudinary").v2;
 const streamifier = require("streamifier"); // ✅ Required to stream buffer
 
@@ -24,16 +24,17 @@ exports.annotateSignature = async (req, res) => {
   try {
     const { documentId, x, y, signatureCanvas, page } = req.body;
 
-    if (!documentId || !x || !y || !signatureCanvas || !page) {
+    if (!documentId || x == null || y == null || !signatureCanvas || !page) {
       return res.status(400).json({
         success: false,
         message: "All fields are required!",
       });
     }
 
-    const file = await File.findById(documentId);
-    if (!file || !file.fileUrl) {
-      return res.status(404).json({ success: false, message: "Document not found" });
+    const { file, status, message } = await loadAccessibleFile(documentId, req.user);
+    if (!file) return res.status(status).json({ success: false, message });
+    if (!file.fileUrl) {
+      return res.status(404).json({ success: false, message: "Document has no file attached" });
     }
 
     // Step 1: Download PDF from Cloudinary
@@ -48,15 +49,14 @@ exports.annotateSignature = async (req, res) => {
     const signatureImage = await pdfDoc.embedPng(signatureImageBytes);
     const pages = pdfDoc.getPages();
 
-    console.log("📄 Total PDF pages:", pages.length);
-    console.log("🖊 Drawing signature on page:", page);
-
-
-    const targetPage = pages[page - 1];
+    const targetPage = pages[Number(page) - 1];
+    if (!targetPage) {
+      return res.status(400).json({
+        success: false,
+        message: `Page ${page} does not exist (document has ${pages.length} pages)`,
+      });
+    }
     const pngDims = signatureImage.scale(0.2);
-
-    console.log("📍 Signature coordinates:", { x: Number(x), y: Number(y) });
-    console.log("📏 Signature dimensions:", pngDims);
 
     targetPage.drawImage(signatureImage, {
       x: Number(x),
@@ -65,25 +65,12 @@ exports.annotateSignature = async (req, res) => {
       height: pngDims.height,
     });
 
-    const { rgb } = require("pdf-lib");
-
-    // targetPage.drawRectangle({
-    //   x: Number(x),
-    //   y: Number(y),
-    //   width: pngDims.width,
-    //   height: pngDims.height,
-    //   color: rgb(1, 0, 0), // red debug box
-    // });
 
 
     // Step 4: Save PDF to buffer
     const modifiedPdfBytes = await pdfDoc.save();
 
 
-    // Temp
-    const fs = require("fs");
-    fs.writeFileSync('debug-signed.pdf', modifiedPdfBytes);
-    console.log("✅ Saved modified PDF locally as debug-signed.pdf");
 
 
     // Step 5: Upload PDF to Cloudinary using streamifier
