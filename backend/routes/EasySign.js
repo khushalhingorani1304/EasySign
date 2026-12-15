@@ -6,6 +6,12 @@ const {uploadFile,fetchFile,sendInvite,signDocument,getSharedDocuments,getFileBy
 const {uploadSignature,fetchSignature} = require("../controllers/signature")
 const { annotateSignature } = require("../controllers/annotateSignature");
 const {downloadSignedPDF,downloadSignature, downloadTemplate} = require("../controllers/download");
+const { requestReview, getReview, askQuestion } = require("../controllers/review");
+const { TokenBucketLimiter, rateLimit } = require("../ai/rateLimiter");
+
+// Reviews are expensive (one model call per clause type); questions are cheap
+const reviewLimit = rateLimit(new TokenBucketLimiter({ capacity: 5, refillPerSec: 5 / 3600 }));
+const askLimit = rateLimit(new TokenBucketLimiter({ capacity: 10, refillPerSec: 1 / 30 }));
 
 
 
@@ -41,6 +47,12 @@ router.post("/annotate-signature",auth,annotateSignature);
 router.get("/download/:fileId", auth, downloadSignedPDF);
 router.get("/download-template/:fileId",auth,downloadTemplate)
 router.get("/download-signature/:userId/:fileId", auth, downloadSignature);
+
+
+// AI Contract Review Routes
+router.post("/review/:fileId", auth, reviewLimit, requestReview);
+router.get("/review/:fileId", auth, getReview);
+router.post("/review/:fileId/ask", auth, askLimit, askQuestion);
 
 
 module.exports = router;
