@@ -10,6 +10,7 @@ import Dashboard from './pages/Dashboard';
 import Sign from './pages/Sign';
 import Share from './pages/Share';
 import Download from './pages/Download';
+import Review from './pages/Review';
 import NotFound from './pages/NotFound';
 import Header from './components/Header';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -63,6 +64,14 @@ const App = () => {
           element={
             <ProtectedRoute>
               <Download />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/review/:id"
+          element={
+            <ProtectedRoute>
+              <Review />
             </ProtectedRoute>
           }
         />

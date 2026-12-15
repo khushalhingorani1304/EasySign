@@ -110,4 +110,21 @@ export const downloadAPI = {
 
 
 
+export const reviewAPI = {
+  request: async (fileId, force = false) => {
+    const response = await api.post(`/review/${fileId}${force ? '?force=true' : ''}`);
+    return response.data;
+  },
+
+  get: async (fileId) => {
+    const response = await api.get(`/review/${fileId}`);
+    return response.data;
+  },
+
+  ask: async (fileId, question) => {
+    const response = await api.post(`/review/${fileId}/ask`, { question });
+    return response.data;
+  },
+};
+
 export default api;
