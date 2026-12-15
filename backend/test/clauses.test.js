@@ -14,7 +14,11 @@ test("model risk is kept when no rule fires", () => {
 
 test("long payment windows are flagged", () => {
   assert.strictEqual(scoreRisk("payment_terms", "payable within 90 days of invoice", "low").level, "medium");
+  assert.strictEqual(scoreRisk("payment_terms", "payable within ninety (90) days of invoice", "low").level, "medium");
+  assert.strictEqual(scoreRisk("payment_terms", "net 120 business days", "low").level, "medium");
   assert.strictEqual(scoreRisk("payment_terms", "payable within 30 days of invoice", "low").level, "low");
+  assert.strictEqual(scoreRisk("payment_terms", "payable within thirty (30) days", "low").level, "low");
+  assert.strictEqual(scoreRisk("payment_terms", "payable within 60 days", "low").level, "low");
 });
 
 test("unknown risk values fall back to low", () => {

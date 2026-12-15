@@ -14,7 +14,7 @@ const CLAUSE_TYPES = [
     query: "payment pay invoice fee due days amount compensation",
     question: "When and how much must be paid, and within how many days of invoice?",
     rules: [
-      { test: /(within|net)\s*(6\d|[7-9]\d|1\d\d)\s*days/i, severity: "medium", reason: "Payment window longer than 60 days" },
+      { test: /(within|net)\s+(?:(?:seventy|eighty|ninety|one hundred)[\w\- ]*?\s*(?:\(\d+\))?|\(?(?:6[1-9]|[7-9]\d|1\d\d)\)?)\s*(?:calendar\s+|business\s+)?days/i, severity: "medium", reason: "Payment window longer than 60 days" },
     ],
   },
   {
