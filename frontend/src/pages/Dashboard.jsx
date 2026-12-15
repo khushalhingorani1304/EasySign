@@ -6,7 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs';
 import { toast } from 'sonner';
-import { FileText, Upload, Share, Download, Eye, Clock } from 'lucide-react';
+import { FileText, Upload, Share, Download, Eye, Clock, Sparkles } from 'lucide-react';
 
 const Dashboard = () => {
   const [myDocuments, setMyDocuments] = useState([]);
@@ -21,8 +21,6 @@ const Dashboard = () => {
           documentsAPI.getSharedDocuments(),
         ]);
 
-        // console.log('MyDocsRes:', myDocsRes);
-        // console.log('SharedDocsRes:', sharedDocsRes);
         setMyDocuments(myDocsRes.files || []);
         setSharedDocuments(sharedDocsRes.documents || []);
       } catch (error) {
@@ -36,8 +34,8 @@ const Dashboard = () => {
     fetchDocuments();
   }, []);
 
-  const getStatusColor = (status) => {
-    switch (status) {
+  const getStatusColor = (status = '') => {
+    switch (status.toLowerCase().replace(' ', '_')) {
       case 'completed':
         return 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300';
       case 'partially_signed':
@@ -186,7 +184,7 @@ const handleDownload = async (doc) => {
                           </p>
                           <div className="flex items-center space-x-2 mt-1">
                             <Badge className={getStatusColor(doc.status)}>
-                              {doc.status.replace('_', ' ')}
+                              {doc.status}
                             </Badge>
                             {doc.isTemplate && (
                               <Badge variant="outline">Template</Badge>
@@ -199,6 +197,12 @@ const handleDownload = async (doc) => {
                             <Button variant="outline" size="sm">
                               <Eye className="w-4 h-4 mr-1" />
                                 View
+                            </Button>
+                          </Link>
+                          <Link to={`/review/${doc._id}`}>
+                            <Button variant="outline" size="sm">
+                              <Sparkles className="w-4 h-4 mr-1" />
+                                AI Review
                             </Button>
                           </Link>
                           <Button
@@ -242,11 +246,11 @@ const handleDownload = async (doc) => {
                         <div>
                           <h3 className="font-semibold text-gray-900 dark:text-white">{doc.title}</h3>
                           <p className="text-sm text-gray-600 dark:text-gray-400">
-                            Shared by {doc.owner?.email || "Unknown"}
+                            Shared by {doc.createdBy?.email || "Unknown"}
                           </p>
                           <div className="flex items-center space-x-2 mt-1">
                             <Badge className={getStatusColor(doc.status)}>
-                              {doc.status.replace('_', ' ')}
+                              {doc.status}
                             </Badge>
                             <div className="flex items-center text-sm text-gray-500">
                               <Clock className="w-3 h-3 mr-1" />
@@ -260,6 +264,12 @@ const handleDownload = async (doc) => {
                             <Button variant="outline" size="sm">
                               <Eye className="w-4 h-4 mr-1" />
                                 Sign
+                            </Button>
+                          </Link>
+                          <Link to={`/review/${doc._id}`}>
+                            <Button variant="outline" size="sm">
+                              <Sparkles className="w-4 h-4 mr-1" />
+                                AI Review
                             </Button>
                           </Link>
                           <Button
