@@ -15,10 +15,12 @@ function tokenize(text) {
     .map(stem);
 }
 
-// Light suffix stripping so "terminate", "termination" and "terminated" match
+// Light suffix stripping so "terminate", "termination" and "terminated"
+// match. A trailing "e" is dropped last so "notice" and "notices" agree.
 function stem(word) {
   if (word.length <= 4) return word;
-  return word.replace(/(ations?|ions?|ates?|ated|ing|ed|es|s|ly|ments?)$/, "") || word;
+  const base = word.replace(/(ations?|ions?|ates?|ated|ing|ed|es|s|ly|ments?)$/, "") || word;
+  return base.length > 3 ? base.replace(/e$/, "") : base;
 }
 
 class BM25Index {

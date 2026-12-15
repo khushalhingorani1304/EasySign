@@ -23,5 +23,7 @@ test("tokenizer drops stopwords and stems word forms", () => {
   assert.deepStrictEqual(tokenize("The termination"), tokenize("terminations"));
   assert.deepStrictEqual(tokenize("terminate"), tokenize("terminated"));
   assert.deepStrictEqual(tokenize("terminate"), tokenize("termination"));
+  assert.deepStrictEqual(tokenize("notice"), tokenize("notices"));
+  assert.deepStrictEqual(tokenize("agree"), tokenize("agreement"));
   assert.ok(!tokenize("the and of").length);
 });
