@@ -1,0 +1,17 @@
+SOFTWARE SUBSCRIPTION AGREEMENT
+
+This Subscription Agreement is made between CloudLedger Inc. ("Provider") and Sharma Traders ("Customer").
+
+1. Subscription Term. The initial term is twelve (12) months. This Agreement will automatically renew for successive twelve month periods unless either party gives notice of non-renewal at least sixty (60) days before the end of the current term.
+
+2. Fees. The Customer shall pay the annual subscription fee in advance within thirty (30) days of the invoice date.
+\f
+3. Limitation of Liability. The Provider's total aggregate liability under this Agreement shall not exceed the fees paid by the Customer in the twelve (12) months before the claim. Neither party is liable for indirect or consequential damages.
+
+4. Confidentiality. Each party shall protect the other party's confidential information using reasonable care and shall not disclose it to third parties.
+
+5. Termination for Breach. Either party may terminate this Agreement if the other party materially breaches it and fails to cure the breach within thirty (30) days of written notice.
+\f
+6. Data. Customer data remains the property of the Customer. The Provider will delete Customer data within ninety days after termination.
+
+7. Governing Law and Arbitration. This Agreement is governed by the laws of the State of Delaware. Any dispute shall be settled by binding arbitration in Wilmington, Delaware.

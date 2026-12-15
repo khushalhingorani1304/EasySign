@@ -1,0 +1,21 @@
+FREELANCE SERVICES AGREEMENT
+
+This Freelance Services Agreement is entered into on 3 March 2026 between Northwind Digital Pvt Ltd ("Client") and Arjun Mehta ("Contractor").
+
+1. Services. The Contractor will design and build a marketing website as described in Schedule A.
+
+2. Fees and Payment. The Client shall pay the Contractor a fixed fee of INR 2,40,000. The Contractor will invoice monthly and the Client shall pay each invoice within ninety (90) days of receipt.
+
+3. Late Payment. Any amount not paid when due shall accrue interest at 4% per month until paid in full.
+\f
+4. Intellectual Property. The Contractor hereby assigns to the Client all rights, title and interest in the work product, including all intellectual property rights, upon creation.
+
+5. Confidentiality. The Contractor shall keep all Client information confidential during the term and for three (3) years after it ends.
+
+6. Termination. The Client may terminate this Agreement at any time without cause by written notice. The Contractor may terminate on thirty (30) days written notice if the Client fails to pay.
+\f
+7. Non-Solicitation. For two (2) years after termination, the Contractor shall not solicit or provide services to any customer of the Client.
+
+8. Indemnification. The Contractor shall indemnify and hold harmless the Client against any and all claims, losses and expenses arising from the services.
+
+9. Governing Law. This Agreement is governed by the laws of India. Disputes shall be resolved by the courts of Bengaluru.

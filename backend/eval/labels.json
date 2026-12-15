@@ -1,0 +1,50 @@
+{
+  "_comment": "Ground truth for the eval. For each contract: which clause types are present, the risk level a careful reviewer would give, and a phrase the quote must contain to count as the right passage. Absent clause types should NOT be reported.",
+  "contracts": {
+    "freelance_services.txt": {
+      "clauses": {
+        "payment_terms": { "risk": "medium", "mustContain": "ninety (90) days" },
+        "late_fees": { "risk": "high", "mustContain": "4% per month" },
+        "ip_ownership": { "risk": "medium", "mustContain": "assigns to the Client" },
+        "confidentiality": { "risk": "low", "mustContain": "three (3) years" },
+        "termination": { "risk": "medium", "mustContain": "at any time without cause" },
+        "non_compete": { "risk": "high", "mustContain": "two (2) years" },
+        "indemnification": { "risk": "high", "mustContain": "any and all claims" },
+        "governing_law": { "risk": "low", "mustContain": "laws of India" }
+      },
+      "questions": [
+        { "q": "How much is the fixed fee?", "answerable": true, "mustContain": "2,40,000" },
+        { "q": "Can the client end the contract without a reason?", "answerable": true, "mustContain": "without cause" },
+        { "q": "Does the contractor get health insurance?", "answerable": false }
+      ]
+    },
+    "saas_subscription.txt": {
+      "clauses": {
+        "auto_renewal": { "risk": "medium", "mustContain": "automatically renew" },
+        "payment_terms": { "risk": "low", "mustContain": "thirty (30) days" },
+        "liability_cap": { "risk": "medium", "mustContain": "shall not exceed" },
+        "confidentiality": { "risk": "low", "mustContain": "confidential information" },
+        "termination": { "risk": "low", "mustContain": "materially breaches" },
+        "governing_law": { "risk": "low", "mustContain": "Delaware" }
+      },
+      "questions": [
+        { "q": "How much notice is needed to stop the renewal?", "answerable": true, "mustContain": "sixty (60) days" },
+        { "q": "What happens to customer data after termination?", "answerable": true, "mustContain": "delete" },
+        { "q": "What is the uptime guarantee?", "answerable": false }
+      ]
+    },
+    "residential_lease.txt": {
+      "clauses": {
+        "payment_terms": { "risk": "low", "mustContain": "32,000" },
+        "late_fees": { "risk": "medium", "mustContain": "500 per day" },
+        "termination": { "risk": "low", "mustContain": "one (1) month" },
+        "governing_law": { "risk": "low", "mustContain": "courts at Pune" }
+      },
+      "questions": [
+        { "q": "When is the security deposit returned?", "answerable": true, "mustContain": "fifteen days" },
+        { "q": "Is there a lock-in period?", "answerable": true, "mustContain": "three (3) months" },
+        { "q": "Are pets allowed in the flat?", "answerable": false }
+      ]
+    }
+  }
+}
