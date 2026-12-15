@@ -49,7 +49,7 @@ cd backend
 LLM_API_KEY=... LLM_MODEL=gpt-4o-mini npm run eval   # writes eval/results.md
 ```
 
-CI runs it on push when an `LLM_API_KEY` secret is set, and fails if clause recall drops below 0.75.
+Pass `--min-recall 0.75` to fail the run (e.g. in CI) if clause recall drops below that.
 
 ## API
 
